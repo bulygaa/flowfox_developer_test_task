@@ -13,12 +13,14 @@ A Next.js application that generates marketing headlines and images using AI, th
 ### Installation
 
 1. **Clone the repository**
+
    ```bash
    git clone <repository-url>
    cd FlowFox_Developer_Test_Task
    ```
 
 2. **Install dependencies**
+
    ```bash
    npm install
    ```
@@ -26,6 +28,7 @@ A Next.js application that generates marketing headlines and images using AI, th
 3. **Set up environment variables**
 
    Create a `.env.local` file in the root directory:
+
    ```env
    # Database (Supabase)
    DATABASE_URL="postgresql://postgres:YOUR_PASSWORD@db.PROJECT_ID.supabase.co:5432/postgres"
@@ -42,35 +45,38 @@ A Next.js application that generates marketing headlines and images using AI, th
 4. **Set up Supabase database**
 
    **Option A: Automatic setup (recommended)**
+
    - Start the development server: `npm run dev`
    - Open http://localhost:3000
    - Click "🚀 Setup Database Tables" button
    - Wait for success message
 
    **Option B: Manual setup**
+
    - Open your Supabase project dashboard
    - Go to SQL Editor
    - Copy and paste the contents of `supabase-migration.sql`
    - Click "Run"
 
 5. **Start the development server**
+
    ```bash
    npm run dev
    ```
 
 6. **Open the application**
-   
+
    Navigate to [http://localhost:3000](http://localhost:3000)
 
 ## 📋 Environment Variables
 
-| Variable | Description | Required |
-|----------|-------------|----------|
-| `DATABASE_URL` | PostgreSQL connection string from Supabase | Yes |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | Yes |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous key | Yes |
-| `OPENAI_API_KEY` | OpenAI API key for GPT-4 and DALL-E 3 | Yes |
-| `NEXT_PUBLIC_APP_URL` | Application URL (for local development) | No |
+| Variable                        | Description                                | Required |
+| ------------------------------- | ------------------------------------------ | -------- |
+| `DATABASE_URL`                  | PostgreSQL connection string from Supabase | Yes      |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Supabase project URL                       | Yes      |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anonymous key                     | Yes      |
+| `OPENAI_API_KEY`                | OpenAI API key for GPT-4 and DALL-E 3      | Yes      |
+| `NEXT_PUBLIC_APP_URL`           | Application URL (for local development)    | No       |
 
 ### Getting Supabase Credentials
 
@@ -107,6 +113,7 @@ All relationships use CASCADE delete, so deleting a campaign automatically delet
 ## 🎯 Features
 
 ### Core Features
+
 - ✅ **Campaign Management**: Create, view, and delete campaigns
 - ✅ **AI Headlines Generator**: Generate 3-5 German headlines using OpenAI GPT-4
 - ✅ **AI Image Generator**: Generate 1-5 images using OpenAI DALL-E 3
@@ -115,6 +122,7 @@ All relationships use CASCADE delete, so deleting a campaign automatically delet
 - ✅ **Delete Campaigns**: Delete campaigns with confirmation modal
 
 ### Technical Features
+
 - Next.js 15 with App Router
 - TypeScript strict mode
 - Tailwind CSS for styling
@@ -156,21 +164,25 @@ All relationships use CASCADE delete, so deleting a campaign automatically delet
 ## 🔌 API Endpoints
 
 ### Campaigns
+
 - `POST /api/campaigns` - Create a new campaign
 - `GET /api/campaigns` - Get all campaigns with related data
 - `GET /api/campaigns/[id]` - Get a specific campaign
 - `DELETE /api/campaigns/[id]` - Delete a campaign (with CASCADE)
 
 ### AI Generation
+
 - `POST /api/ai/headlines/generate` - Generate German headlines (3-5)
 - `POST /api/ai/images/generate` - Generate images (1-5, with retry logic)
 
 ### Creatives
+
 - `POST /api/creatives` - Create a creative pair (headline + image)
 - `GET /api/creatives?campaignId=...` - Get creatives for a campaign
 - `DELETE /api/creatives/[id]` - Delete a creative pair
 
 ### Database
+
 - `POST /api/setup-database` - Automatically create database tables
 - `GET /api/test-supabase` - Test Supabase connection
 
@@ -199,6 +211,7 @@ npm run supabase:test # Test Supabase connection
 ### Vercel Deployment
 
 1. **Push to GitHub**
+
    ```bash
    git init
    git add .
@@ -208,6 +221,7 @@ npm run supabase:test # Test Supabase connection
    ```
 
 2. **Deploy to Vercel**
+
    - Go to [vercel.com](https://vercel.com)
    - Import your GitHub repository
    - Add environment variables:
@@ -225,6 +239,7 @@ npm run supabase:test # Test Supabase connection
 ### Environment Variables for Production
 
 Make sure to set all required environment variables in your hosting platform:
+
 - Vercel: Project Settings → Environment Variables
 - Other platforms: Follow their documentation for environment variables
 
@@ -233,10 +248,12 @@ Make sure to set all required environment variables in your hosting platform:
 ### Database Connection Issues
 
 1. **Check Supabase project status**
+
    - Ensure your Supabase project is active (not paused)
    - Verify credentials in Supabase Dashboard
 
 2. **Test connection**
+
    ```bash
    npm run supabase:test
    ```
@@ -248,6 +265,7 @@ Make sure to set all required environment variables in your hosting platform:
 ### OpenAI API Issues
 
 1. **Check API key**
+
    - Verify `OPENAI_API_KEY` is correct
    - Ensure you have credits in your OpenAI account
 
@@ -259,6 +277,7 @@ Make sure to set all required environment variables in your hosting platform:
 ### Build Errors
 
 1. **TypeScript errors**
+
    ```bash
    npx tsc --noEmit
    ```
