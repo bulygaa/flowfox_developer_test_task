@@ -77,7 +77,7 @@ export default function ConfirmDeleteModal({
               <div className="ml-3 flex-1">
                 <p className="text-sm text-gray-700 mb-2">{message}</p>
                 <p className="text-sm font-medium text-gray-900">
-                  "{itemName}"
+                  &quot;{itemName}&quot;
                 </p>
               </div>
             </div>
