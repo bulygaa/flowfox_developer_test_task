@@ -33,6 +33,7 @@ export default function Home() {
   const [isLoadingCampaigns, setIsLoadingCampaigns] = useState(false)
   const [isGeneratingHeadlines, setIsGeneratingHeadlines] = useState(false)
   const [isGeneratingImages, setIsGeneratingImages] = useState(false)
+  const [generatingImagesCount, setGeneratingImagesCount] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [deleteModal, setDeleteModal] = useState<{
     isOpen: boolean
@@ -126,7 +127,20 @@ export default function Home() {
     if (!campaign) return
 
     setIsGeneratingImages(true)
+    setGeneratingImagesCount(count)
     setError(null)
+    
+    // Force immediate update to show placeholders
+    console.log('Setting generatingImagesCount to:', count)
+
+    // Start polling for updates
+    const pollInterval = setInterval(async () => {
+      try {
+        await fetchCampaign(campaign.id)
+      } catch (err) {
+        console.error('Error polling campaign:', err)
+      }
+    }, 2000) // Poll every 2 seconds
 
     try {
       const response = await fetch('/api/ai/images/generate', {
@@ -158,11 +172,14 @@ export default function Home() {
         throw new Error(result.error || 'Failed to generate images')
       }
 
+      // Final fetch to get all images
       await fetchCampaign(campaign.id)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to generate images')
     } finally {
+      clearInterval(pollInterval)
       setIsGeneratingImages(false)
+      setGeneratingImagesCount(0)
     }
   }
 
@@ -218,7 +235,29 @@ export default function Home() {
       const result = await response.json()
 
       if (result.success && result.data.campaign) {
-        setCampaign(result.data.campaign)
+        const newCampaign = result.data.campaign
+        
+        // Update generatingImagesCount based on actual images only if we're generating
+        setCampaign(prevCampaign => {
+          if (prevCampaign && isGeneratingImages && generatingImagesCount > 0) {
+            const previousImagesCount = prevCampaign.images?.length || 0
+            const newImagesCount = newCampaign.images?.length || 0
+            
+            if (newImagesCount > previousImagesCount) {
+              // If we have more images, reduce the generating count
+              const imagesGenerated = newImagesCount - previousImagesCount
+              setGeneratingImagesCount(prevCount => {
+                if (prevCount > 0) {
+                  const newCount = Math.max(0, prevCount - imagesGenerated)
+                  return newCount
+                }
+                return prevCount
+              })
+            }
+          }
+          
+          return newCampaign
+        })
       }
     } catch (err) {
       console.error('Failed to fetch campaign:', err)
@@ -581,6 +620,7 @@ export default function Home() {
             headlines={campaign.headlines}
             images={campaign.images}
             creatives={campaign.creatives}
+            generatingImagesCount={generatingImagesCount}
             onPair={handlePair}
           />
         </div>

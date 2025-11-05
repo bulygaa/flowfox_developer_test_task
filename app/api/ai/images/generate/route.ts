@@ -52,9 +52,12 @@ export async function POST(request: NextRequest) {
 
     // Generate images using OpenAI Image API
     // DALL-E 3 can only generate 1 image at a time, so we need sequential requests
-    const generatedImages: Array<{ imageUrl: string; prompt: string }> = [];
+    // Save images to database as they are generated for real-time updates
+    const createdImages: Array<{ id: string; imageUrl: string; prompt: string }> = [];
+    const maxAttempts = count * 2; // Allow up to 2x attempts to ensure we get all images
+    let attempts = 0;
     
-    for (let i = 0; i < count; i++) {
+    while (createdImages.length < count && attempts < maxAttempts) {
       try {
         // Add retry logic for OpenAI API errors
         let retries = 3;
@@ -74,9 +77,17 @@ export async function POST(request: NextRequest) {
               throw new Error('No image URL in response');
             }
 
-            generatedImages.push({
+            // Save image to database immediately
+            const createdImage = await createImage({
               imageUrl,
               prompt: imagePrompt,
+              campaignId,
+            });
+            
+            createdImages.push({
+              id: createdImage.id,
+              imageUrl: createdImage.imageUrl,
+              prompt: createdImage.prompt,
             });
             
             // Success - break retry loop
@@ -88,7 +99,8 @@ export async function POST(request: NextRequest) {
             if (apiError instanceof Error && (
               apiError.message.includes('500') ||
               apiError.message.includes('server_error') ||
-              apiError.message.includes('rate_limit')
+              apiError.message.includes('rate_limit') ||
+              apiError.message.includes('429')
             )) {
               retries--;
               if (retries > 0) {
@@ -103,36 +115,37 @@ export async function POST(request: NextRequest) {
         }
         
         if (retries === 0 && lastError) {
-          throw lastError;
+          // Log error but continue trying to generate remaining images
+          console.error(`Failed to generate image ${createdImages.length + 1}/${count}:`, lastError.message);
         }
         
-        if (i < count - 1) {
+        // Add delay between requests to avoid rate limiting
+        if (createdImages.length < count) {
           await new Promise(resolve => setTimeout(resolve, 1000));
         }
       } catch (error) {
-        if (generatedImages.length === 0 && i === 0) {
-          throw new Error(`Failed to generate images: ${error instanceof Error ? error.message : 'Unknown error'}`);
-        }
+        // Log error but continue trying to generate remaining images
+        console.error(`Error generating image ${createdImages.length + 1}/${count}:`, error instanceof Error ? error.message : 'Unknown error');
       }
+      
+      attempts++;
     }
     
     // If no images were generated, throw error
-    if (generatedImages.length === 0) {
+    if (createdImages.length === 0) {
       throw new Error('Failed to generate any images. Please try again.');
     }
+    
+    // If we didn't get all requested images, log warning but continue
+    if (createdImages.length < count) {
+      console.warn(`Generated ${createdImages.length} out of ${count} requested images`);
+    }
 
-    // Save images to database
-    const createdImages = await Promise.all(
-      generatedImages.map(({ imageUrl, prompt }) =>
-        createImage({
-          imageUrl,
-          prompt,
-          campaignId,
-        })
-      )
-    );
-
-    return NextResponse.json<ApiResponse<{ images: Array<{ imageUrl: string; prompt: string; id: string }> }>>({
+    return NextResponse.json<ApiResponse<{ 
+      images: Array<{ imageUrl: string; prompt: string; id: string }>;
+      generated: number;
+      requested: number;
+    }>>({
       success: true,
       data: {
         images: createdImages.map(img => ({
@@ -140,6 +153,8 @@ export async function POST(request: NextRequest) {
           imageUrl: img.imageUrl,
           prompt: img.prompt,
         })),
+        generated: createdImages.length,
+        requested: count,
       },
     });
   } catch (error) {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Image from 'next/image';
 
 interface Headline {
@@ -25,6 +25,7 @@ interface PairingInterfaceProps {
   headlines: Headline[];
   images: ImageItem[];
   creatives: Creative[];
+  generatingImagesCount?: number;
   onPair: (headlineId: string, imageId: string) => Promise<void>;
 }
 
@@ -33,12 +34,27 @@ export default function PairingInterface({
   headlines,
   images,
   creatives,
+  generatingImagesCount = 0,
   onPair,
 }: PairingInterfaceProps) {
   const [selectedHeadline, setSelectedHeadline] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [isPairing, setIsPairing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Calculate placeholder count - show all requested if generating
+  const placeholderCount = generatingImagesCount > 0 ? Math.max(0, generatingImagesCount - images.length) : 0;
+  
+  // Debug log - only log when generating
+  useEffect(() => {
+    if (generatingImagesCount > 0) {
+      console.log('PairingInterface - Generating:', { 
+        generatingImagesCount, 
+        imagesLength: images.length, 
+        placeholderCount 
+      });
+    }
+  }, [generatingImagesCount, images.length, placeholderCount]);
 
   // Get paired IDs (ensure creatives is always an array)
   const safeCreatives = creatives || [];
@@ -126,11 +142,12 @@ export default function PairingInterface({
         {/* Images Section */}
         <div className="space-y-4">
           <h3 className="text-lg font-semibold text-gray-900">Images</h3>
-          {images.length === 0 ? (
+          {images.length === 0 && generatingImagesCount === 0 && placeholderCount === 0 ? (
             <p className="text-sm text-gray-500">No images generated yet.</p>
           ) : (
             <div className="grid grid-cols-2 gap-3 max-h-96 overflow-y-auto">
-              {images.map((image) => {
+              {/* Display existing images */}
+              {images.map((image, index) => {
                 const isSelected = selectedImage === image.id;
                 const isPaired = pairedImageIds.has(image.id);
                 const alreadyPaired = selectedHeadline
@@ -174,6 +191,52 @@ export default function PairingInterface({
                   </div>
                 );
               })}
+              
+              {/* Display placeholder skeletons for images being generated */}
+              {placeholderCount > 0 && Array.from({ length: placeholderCount }).map((_, index) => (
+                <div
+                  key={`placeholder-${index}`}
+                  className="relative aspect-video border-2 border-dashed border-purple-300 rounded-lg overflow-hidden bg-gradient-to-br from-purple-50 to-gray-100"
+                >
+                  {/* Animated shimmer effect */}
+                  <div className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent animate-[shimmer_2s_infinite]" />
+                  
+                  {/* Loading spinner in center */}
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="text-center z-10">
+                      <div className="relative">
+                        <svg
+                          className="mx-auto h-12 w-12 text-purple-500 animate-spin"
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                        >
+                          <circle
+                            className="opacity-25"
+                            cx="12"
+                            cy="12"
+                            r="10"
+                            stroke="currentColor"
+                            strokeWidth="4"
+                          />
+                          <path
+                            className="opacity-75"
+                            fill="currentColor"
+                            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                          />
+                        </svg>
+                      </div>
+                      <p className="mt-3 text-xs font-medium text-purple-600">Generating image...</p>
+                      <p className="mt-1 text-xs text-gray-400">{index + 1} of {placeholderCount}</p>
+                    </div>
+                  </div>
+                  
+                  {/* Pulsing background pattern */}
+                  <div className="absolute inset-0 opacity-10">
+                    <div className="absolute top-0 left-0 w-full h-full bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48cGF0dGVybiBpZD0iZ3JpZCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjQwIiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj48cGF0aCBkPSJNIDQwIDAgTCAwIDAgMCA0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjEiLz48L3BhdHRlcm4+PC9kZWZzPjx3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] animate-pulse" />
+                  </div>
+                </div>
+              ))}
             </div>
           )}
         </div>

@@ -176,7 +176,8 @@ export async function getHeadlinesByCampaign(campaignId: string): Promise<Headli
     .from('Headline')
     .select('*')
     .eq('campaignId', campaignId)
-    .eq('status', 'active');
+    .eq('status', 'active')
+    .order('createdAt', { ascending: false });
 
   if (error) throw error;
   return data || [];
@@ -234,7 +235,8 @@ export async function getImagesByCampaign(campaignId: string): Promise<Image[]> 
     .from('Image')
     .select('*')
     .eq('campaignId', campaignId)
-    .eq('status', 'active');
+    .eq('status', 'active')
+    .order('createdAt', { ascending: false });
 
   if (error) throw error;
   return data || [];
@@ -298,7 +300,8 @@ export async function getCreativesByCampaign(campaignId: string): Promise<Creati
     .from('Creative')
     .select('*')
     .eq('campaignId', campaignId)
-    .eq('status', 'active');
+    .eq('status', 'active')
+    .order('createdAt', { ascending: false });
 
   if (error) throw error;
   return data || [];
