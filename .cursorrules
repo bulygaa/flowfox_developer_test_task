@@ -1,0 +1,55 @@
+# FlowFox Creatives Generator - Cursor AI Rules
+
+## TypeScript Standards
+- Always use TypeScript strict mode
+- Never use `any` type - use proper types or `unknown`
+- Define explicit types for all function parameters and return values
+- Use interfaces for data structures
+- Leverage Zod schemas for runtime validation
+
+## Next.js 15 App Router
+- Use App Router conventions (app/ directory)
+- API routes should be in app/api/
+- Use server components by default, client components when needed
+- Mark client components with 'use client' directive
+- Use Next.js Image component for images
+
+## Code Organization
+- API routes in app/api/
+- Components in components/
+- Utilities and helpers in lib/
+- Types in lib/types.ts
+- Database client in lib/prisma.ts
+
+## Error Handling
+- All API routes should return { success: boolean, data?, error? } format
+- Use try/catch blocks around all async operations
+- Provide user-friendly error messages
+- Log errors to console for debugging
+
+## Database (Prisma)
+- Use Prisma Client from lib/prisma.ts
+- Always include relationships when fetching data
+- Use transactions for multi-step operations
+- Handle database errors gracefully
+
+## UI/UX
+- Use Tailwind CSS for styling
+- Show loading states for all async operations
+- Disable buttons during processing
+- Provide clear feedback to users
+- Use responsive design (mobile-first)
+
+## API Integration
+- Validate all input with Zod schemas
+- Handle OpenAI API errors gracefully
+- Provide retry options where appropriate
+- Show progress during long operations
+
+## Code Quality
+- Write clean, readable code
+- Add comments for complex logic
+- Follow consistent naming conventions
+- Use async/await for async operations
+- Avoid nested callbacks
+
